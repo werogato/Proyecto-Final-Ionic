@@ -1,0 +1,145 @@
+<ion-app>
+  <ion-header>
+    <ion-toolbar>
+      <div class="header-container">
+        <ion-searchbar placeholder="Buscar juegos..." [value]="searchQuery" (ionInput)="onSearchInput($event)"
+          (ionFocus)="onSearchFocus()" (ionBlur)="onSearchBlur()" [style.opacity]="searchOpacity" class="search-bar">
+        </ion-searchbar>
+
+        <div class="header-buttons" [style.opacity]="searchOpacity">
+          <ion-button fill="clear" class="notification-btn" (click)="openNotifications()">
+            <ion-icon name="notifications-outline"></ion-icon>
+            <ion-badge color="danger">3</ion-badge>
+          </ion-button>
+
+          <ion-button fill="clear" class="profile-btn" (click)="openProfile()">
+            <ion-icon name="person-circle-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="search-results" *ngIf="showSearchResults && searchResults.length > 0">
+    <div class="search-result-item" *ngFor="let result of searchResults" (click)="openGameDetail(result)">
+      <img [src]="result.thumb" [alt]="result.title" class="result-thumb">
+      <div class="result-info">
+        <h4>{{ result.title }}</h4>
+        <p class="result-price">
+          <span class="sale-price">${{ result.salePrice }}</span>
+          <span class="normal-price" *ngIf="result.normalPrice !== result.salePrice">${{ result.normalPrice }}</span>
+          <span class="discount-badge" *ngIf="calculateDiscount(result.salePrice, result.normalPrice) > 0">
+            -{{ calculateDiscount(result.salePrice, result.normalPrice) }}%
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <ion-router-outlet (ionScroll)="onScroll($event)"></ion-router-outlet>
+
+  <ion-footer>
+    <ion-toolbar>
+      <ion-grid>
+        <ion-row class="ion-justify-content-space-around">
+          <ion-col class="ion-text-center nav-item">
+            <ion-button fill="clear" (click)="goTo('/categories')">
+              <ion-icon name="game-controller-outline"></ion-icon>
+              <div class="label"></div>
+            </ion-button>
+            <div class="active-indicator" [class.active]="isActive('categories')"></div>
+          </ion-col>
+
+          <ion-col class="ion-text-center nav-item">
+            <ion-button fill="clear" (click)="goTo('/home')">
+              <ion-icon name="home-outline"></ion-icon>
+              <div class="label"></div>
+            </ion-button>
+            <div class="active-indicator" [class.active]="isActive('home')"></div>
+          </ion-col>
+
+          <ion-col class="ion-text-center nav-item">
+            <ion-button fill="clear" (click)="goTo('/settings')">
+              <ion-icon name="menu-outline"></ion-icon>
+              <div class="label"></div>
+            </ion-button>
+            <div class="active-indicator" [class.active]="isActive('settings')"></div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-toolbar>
+  </ion-footer>
+
+  <div class="modal-overlay" *ngIf="showNotificationsModal" (click)="closeNotificationsModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Notificaciones</h2>
+        <ion-button fill="clear" (click)="closeNotificationsModal()">
+          <ion-icon name="close" style="color: #ffffff; font-size: 24px;"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="modal-body">
+        <div class="notification-item">
+          <ion-icon name="pricetag" style="color: #cbfd04;"></ion-icon>
+          <div>
+            <h3>Nueva oferta disponible</h3>
+            <p>GTA V con 70% de descuento</p>
+            <span class="notification-time">Hace 2 horas</span>
+          </div>
+        </div>
+        <div class="notification-item">
+          <ion-icon name="newspaper" style="color: #cbfd04;"></ion-icon>
+          <div>
+            <h3>Noticias de gaming</h3>
+            <p>Nuevos lanzamientos esta semana</p>
+            <span class="notification-time">Hace 5 horas</span>
+          </div>
+        </div>
+        <div class="notification-item">
+          <ion-icon name="heart" style="color: #cbfd04;"></ion-icon>
+          <div>
+            <h3>Juego en favoritos rebajado</h3>
+            <p>Cyberpunk 2077 ahora 40% off</p>
+            <span class="notification-time">Hace 1 día</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="showProfileModal" (click)="closeProfileModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Perfil</h2>
+        <ion-button fill="clear" (click)="closeProfileModal()">
+          <ion-icon name="close" style="color: #ffffff; font-size: 24px;"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-section">
+          <ion-icon name="person-circle" style="font-size: 80px; color: #8d71d5;"></ion-icon>
+          <h3>Usuario</h3>
+          <p style="color: #cbfd04;">usuario@crosslog.com</p>
+        </div>
+        <div class="profile-options">
+          <div class="profile-option">
+            <ion-icon name="settings-outline"></ion-icon>
+            <span>Configuración</span>
+          </div>
+          <div class="profile-option">
+            <ion-icon name="heart-outline"></ion-icon>
+            <span>Favoritos</span>
+          </div>
+          <div class="profile-option">
+            <ion-icon name="notifications-outline"></ion-icon>
+            <span>Notificaciones</span>
+          </div>
+          <div class="profile-option">
+            <ion-icon name="log-out-outline"></ion-icon>
+            <span>Cerrar sesión</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-app>

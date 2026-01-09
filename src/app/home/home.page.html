@@ -1,0 +1,283 @@
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense"></ion-header>
+
+  <!-- Barra de navegación entre vistas: Ofertas, Noticias, Favoritos -->
+  <div class="filter-bar">
+    <button class="filter-btn" [class.active]="activeView === 'ofertas'" (click)="setView('ofertas')">
+      <div class="filter-content">
+        <ion-icon name="pricetag" class="filter-icon"></ion-icon>
+        <span class="filter-label">Ofertas</span>
+      </div>
+      <div class="filter-indicator" [class.active]="activeView === 'ofertas'"></div>
+    </button>
+
+    <button class="filter-btn" [class.active]="activeView === 'noticias'" (click)="setView('noticias')">
+      <div class="filter-content">
+        <ion-icon name="newspaper" class="filter-icon"></ion-icon>
+        <span class="filter-label">Noticias</span>
+      </div>
+      <div class="filter-indicator" [class.active]="activeView === 'noticias'"></div>
+    </button>
+
+    <button class="filter-btn" [class.active]="activeView === 'favoritos'" (click)="setView('favoritos')">
+      <div class="filter-content">
+        <ion-icon name="heart" class="filter-icon"></ion-icon>
+        <span class="filter-label">Favoritos</span>
+      </div>
+      <div class="filter-indicator" [class.active]="activeView === 'favoritos'"></div>
+    </button>
+  </div>
+
+  <!-- Pull-to-refresh para recargar contenido -->
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="ion-padding">
+    <!-- Vista de Ofertas: Carrusel con las 5 mejores ofertas -->
+    <ng-container *ngIf="activeView === 'ofertas'">
+      <ion-spinner *ngIf="loadingDeals"></ion-spinner>
+      <div *ngIf="errorDeals" class="ion-padding ion-text-center">
+        <ion-text color="danger">{{ errorDeals }}</ion-text>
+      </div>
+
+      <!-- Carrusel principal con las mejores ofertas de todas las tiendas -->
+      <div *ngIf="!loadingDeals && bestDeals.length" class="carousel-container">
+        <h3 class="section-title">
+          <ion-icon name="trophy" style="vertical-align: middle; margin-right: 8px; color: #c7ff00;"></ion-icon>
+          Mejores Ofertas
+        </h3>
+        <swiper-container slides-per-view="1" space-between="10" pagination="true" autoplay-delay="3000"
+          autoplay-disable-on-interaction="false">
+          <swiper-slide *ngFor="let deal of bestDeals">
+            <div class="deal-card" (click)="openDealDetails(deal)">
+              <div class="deal-image" *ngIf="deal.thumb">
+                <img [src]="deal.thumb" [alt]="deal.title" />
+              </div>
+              <div class="deal-content">
+                <h2 class="deal-title">{{ deal.title }}</h2>
+                <div class="deal-prices">
+                  <span class="sale-price">${{ deal.salePrice }}</span>
+                  <span class="normal-price">${{ deal.normalPrice }}</span>
+                  <span class="discount" *ngIf="calculateDiscount(deal.salePrice, deal.normalPrice) > 0">
+                    -{{ calculateDiscount(deal.salePrice, deal.normalPrice) }}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          </swiper-slide>
+        </swiper-container>
+      </div>
+
+      <!-- Carrusel de juegos gratis -->
+      <div *ngIf="!loadingDeals && freeGames.length" class="more-deals-container">
+        <h3 class="section-title">
+          <ion-icon name="gift" style="vertical-align: middle; margin-right: 8px; color: #c7ff00;"></ion-icon>
+          Juegos Gratis
+        </h3>
+        <swiper-container slides-per-view="1.3" space-between="10" free-mode="true">
+          <swiper-slide *ngFor="let deal of freeGames">
+            <div class="deal-card-small" (click)="openDealDetails(deal)">
+              <div class="deal-image-small" *ngIf="deal.thumb">
+                <img [src]="deal.thumb" [alt]="deal.title" />
+                <div class="free-badge">GRATIS</div>
+              </div>
+              <div class="deal-content-small">
+                <h4 class="deal-title-small">{{ deal.title }}</h4>
+                <div class="deal-prices-small">
+                  <span class="sale-price-small">GRATIS</span>
+                  <span class="normal-price" style="text-decoration: line-through;">${{ deal.normalPrice }}</span>
+                </div>
+              </div>
+            </div>
+          </swiper-slide>
+        </swiper-container>
+      </div>
+
+      <!-- Carrusel de Steam -->
+      <div *ngIf="!loadingDeals && steamDeals.length" class="more-deals-container">
+        <h3 class="section-title">
+          <ion-icon name="logo-steam" style="vertical-align: middle; margin-right: 8px; color: #c7ff00;"></ion-icon>
+          Steam
+        </h3>
+        <swiper-container slides-per-view="1.3" space-between="10" free-mode="true">
+          <swiper-slide *ngFor="let deal of steamDeals">
+            <div class="deal-card-small" (click)="openDealDetails(deal)">
+              <div class="deal-image-small" *ngIf="deal.thumb">
+                <img [src]="deal.thumb" [alt]="deal.title" />
+              </div>
+              <div class="deal-content-small">
+                <h4 class="deal-title-small">{{ deal.title }}</h4>
+                <div class="deal-prices-small">
+                  <span class="sale-price-small">${{ deal.salePrice }}</span>
+                  <span class="discount-small" *ngIf="calculateDiscount(deal.salePrice, deal.normalPrice) > 0">
+                    -{{ calculateDiscount(deal.salePrice, deal.normalPrice) }}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          </swiper-slide>
+        </swiper-container>
+      </div>
+
+      <!-- Carruseles de otras tiendas -->
+      <div *ngFor="let store of storeDeals" class="more-deals-container">
+        <h3 class="section-title">
+          <ion-icon name="storefront" style="vertical-align: middle; margin-right: 8px; color: #c7ff00;"></ion-icon>
+          {{ store.storeName }}
+        </h3>
+        <swiper-container slides-per-view="1.3" space-between="10" free-mode="true">
+          <swiper-slide *ngFor="let deal of store.deals">
+            <div class="deal-card-small" (click)="openDealDetails(deal)">
+              <div class="deal-image-small" *ngIf="deal.thumb">
+                <img [src]="deal.thumb" [alt]="deal.title" />
+              </div>
+              <div class="deal-content-small">
+                <h4 class="deal-title-small">{{ deal.title }}</h4>
+                <div class="deal-prices-small">
+                  <span class="sale-price-small">${{ deal.salePrice }}</span>
+                  <span class="discount-small" *ngIf="calculateDiscount(deal.salePrice, deal.normalPrice) > 0">
+                    -{{ calculateDiscount(deal.salePrice, deal.normalPrice) }}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          </swiper-slide>
+        </swiper-container>
+      </div>
+    </ng-container>
+
+    <!-- Vista de Noticias: Lista de artículos de Google News -->
+    <ng-container *ngIf="activeView === 'noticias'">
+      <ion-spinner *ngIf="loadingNews"></ion-spinner>
+      <div *ngIf="errorNews" class="ion-padding ion-text-center">
+        <ion-text color="danger">{{ errorNews }}</ion-text>
+      </div>
+
+      <!-- Lista de noticias -->
+      <div *ngIf="!loadingNews && news.length" class="news-container">
+        <div class="news-card" *ngFor="let article of news">
+          <div class="news-content">
+            <h3 class="news-title">{{ article.title }}</h3>
+            <p class="news-description" *ngIf="article.description" [innerHTML]="article.description"></p>
+            <div class="news-meta">
+              <span class="news-source">{{ article.source }}</span>
+              <span class="news-date">{{ article.pubDate | date:'short' }}</span>
+            </div>
+            <a [href]="article.link" target="_blank" class="news-link">Leer más</a>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!loadingNews && !news.length && !errorNews" class="ion-padding ion-text-center">
+        <ion-text color="medium">No se encontraron noticias.</ion-text>
+      </div>
+    </ng-container>
+
+    <!-- Vista de Favoritos -->
+    <ng-container *ngIf="activeView === 'favoritos'">
+      <div class="favorites-container" *ngIf="favorites.length > 0">
+        <h2 class="section-title">Mis Favoritos</h2>
+        <div class="favorites-grid">
+          <div class="deal-card-small" *ngFor="let deal of favorites" (click)="openDealDetails(deal)">
+            <div class="deal-image">
+              <img [src]="deal.thumb" [alt]="deal.title" />
+            </div>
+            <div class="deal-content-small">
+              <div class="deal-header">
+                <h3 class="deal-title-small">{{ deal.title }}</h3>
+              </div>
+              <div class="deal-pricing">
+                <span class="deal-price">${{ deal.salePrice }}</span>
+                <span class="deal-discount" *ngIf="calculateDiscount(deal.salePrice, deal.normalPrice) > 0">-{{
+                  calculateDiscount(deal.salePrice, deal.normalPrice) }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="empty-favorites" *ngIf="favorites.length === 0">
+        <ion-icon name="heart-outline" style="font-size: 80px; color: #8d71d5; margin-bottom: 20px;"></ion-icon>
+        <h2>No tienes favoritos aún</h2>
+        <p>Agrega juegos a tus favoritos haciendo click en el corazón al ver los detalles de una oferta</p>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Modal de detalles de la oferta -->
+  <div class="deal-modal" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()" *ngIf="selectedDeal">
+      <button class="close-btn" (click)="closeModal()">×</button>
+
+      <div class="modal-image" *ngIf="selectedDeal.thumb">
+        <img [src]="selectedDeal.thumb" [alt]="selectedDeal.title" />
+      </div>
+
+      <div class="modal-info">
+        <div class="modal-header-section">
+          <h2 class="modal-title">{{ selectedDeal.title }}</h2>
+          <button class="favorite-btn-icon" [class.is-favorite]="isFavorite(selectedDeal)"
+            (click)="toggleFavorite(selectedDeal)">
+            <ion-icon [name]="isFavorite(selectedDeal) ? 'heart' : 'heart-outline'"></ion-icon>
+          </button>
+        </div>
+
+        <div class="modal-prices">
+          <div class="price-row">
+            <span class="label">Precio Normal:</span>
+            <span class="normal-price-modal">${{ selectedDeal.normalPrice }}</span>
+          </div>
+          <div class="price-row">
+            <span class="label">Precio Oferta:</span>
+            <span class="sale-price-modal">${{ selectedDeal.salePrice }}</span>
+          </div>
+          <div class="price-row" *ngIf="calculateDiscount(selectedDeal.salePrice, selectedDeal.normalPrice) > 0">
+            <span class="label">Descuento:</span>
+            <span class="discount-modal">-{{ calculateDiscount(selectedDeal.salePrice, selectedDeal.normalPrice)
+              }}%</span>
+          </div>
+        </div>
+
+        <div class="modal-meta" *ngIf="selectedDeal.steamRatingPercent">
+          <span class="rating-label">Valoración:</span>
+          <div class="rating-stars">
+            <ion-icon *ngFor="let star of getRatingStars(selectedDeal.steamRatingPercent)" [name]="star"
+              class="star-icon"></ion-icon>
+            <span class="rating-percentage">({{ selectedDeal.steamRatingPercent }}%)</span>
+          </div>
+        </div>
+
+        <!-- Comparación de precios entre tiendas -->
+        <div class="price-comparison" *ngIf="priceComparison.length > 0">
+          <h3 class="comparison-title">Comparar Precios en Otras Tiendas</h3>
+          <div class="comparison-list">
+            <div class="comparison-item" *ngFor="let deal of priceComparison">
+              <div class="store-info">
+                <span class="store-name">{{ getStoreName(deal.storeID) }}</span>
+              </div>
+              <div class="price-info">
+                <span class="comparison-price">${{ deal.salePrice }}</span>
+                <span class="comparison-discount" *ngIf="calculateDiscount(deal.salePrice, deal.retailPrice) > 0">
+                  -{{ calculateDiscount(deal.salePrice, deal.retailPrice) }}%
+                </span>
+              </div>
+              <a [href]="'https://www.cheapshark.com/redirect?dealID=' + deal.dealID" target="_blank"
+                class="comparison-link">
+                Ver oferta
+              </a>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="loadingPriceComparison" class="comparison-loading">
+          <ion-spinner></ion-spinner>
+          <p>Buscando mejores precios...</p>
+        </div>
+
+        <div class="modal-actions">
+          <a href="https://www.cheapshark.com/redirect?dealID={{ selectedDeal.dealID }}" target="_blank"
+            class="buy-btn">Ver Oferta</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

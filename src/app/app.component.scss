@@ -1,0 +1,499 @@
+// ============================================================================
+//                           ESTRUCTURA PRINCIPAL
+// ============================================================================
+// ion-app: Contenedor raíz que usa flexbox para distribuir header, contenido y footer
+// Estructura: Header (fijo) → Contenido (flex) → Footer (fijo)
+
+ion-app {
+    display: flex;
+    flex-direction: column;
+}
+
+// ============================================================================
+//                  HEADER SUPERIOR FIJO (BARRA DE BÚSQUEDA)
+// ============================================================================
+// Posicionamiento fixed: permanece visible al hacer scroll en cualquier vista
+// z-index: 1000 asegura que esté sobre el contenido dinámico
+// Box-shadow: proporciona separación visual con sombra sutil (0 2px 8px)
+
+ion-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    width: auto;
+
+}
+
+
+
+ion-header ion-toolbar {
+    background-color: #ffffff;
+}
+
+// ============================================================================
+//            CONTENEDOR DEL HEADER (SEARCHBAR + BOTONES)
+// ============================================================================
+// Contenedor flex que distribuye la searchbar y botones en una fila
+// Usa gap para espaciado consistente entre elementos
+// Align-items: center alinea verticalmente en el medio
+
+.header-container {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #c7ff00;
+    padding: 0;
+    margin: 0 -16px;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+// Transición suave en la opacidad de la barra de búsqueda
+// Cuando el usuario hace scroll, la opacidad se anima en 0.3s
+.search-bar {
+    flex: 1; // Ocupa espacio disponible
+    transition: opacity 0.3s ease-in-out;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    margin: 0;
+    margin-top: 12px;
+}
+
+// Botones del lado derecho (notificaciones y perfil)
+// Se desvanecen junto con la searchbar
+// Gap separa los botones entre sí
+
+.header-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    transition: opacity 0.3s ease-in-out;
+    margin-right: 8px;
+}
+
+// Botón de notificaciones
+// Badge muestra contador de notificaciones no leídas
+.notification-btn {
+    position: relative;
+    --min-height: 48px;
+    --min-width: 48px;
+    --padding-start: 0;
+    --padding-end: 0;
+    color: #000000;
+
+    ion-icon {
+        color: #000000;
+        font-size: 32px;
+        font-weight: bold;
+    }
+
+    ion-badge {
+        position: absolute;
+        top: 2px;
+        right: -2px;
+        font-size: 10px;
+        min-width: 18px;
+        height: 18px;
+    }
+}
+
+// Botón de perfil
+// Icono de círculo de usuario
+.profile-btn {
+    --min-height: 48px;
+    --min-width: 48px;
+    --padding-start: 0;
+    --padding-end: 0;
+    color: #000000;
+
+    ion-icon {
+        color: #000000;
+        font-size: 32px;
+        font-weight: bold;
+    }
+}
+
+// ============================================================================
+//                  RESULTADOS DE BÚSQUEDA
+// ============================================================================
+.search-results {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    max-height: 400px;
+    overflow-y: auto;
+    background: #1a1a1a;
+    z-index: 999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border-bottom: 2px solid #c7ff00;
+}
+
+.search-result-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid #333;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover {
+        background: #2d2d2d;
+    }
+
+    &:active {
+        background: #3d3d3d;
+    }
+
+    .result-thumb {
+        width: 60px;
+        height: 45px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-right: 12px;
+    }
+
+    .result-info {
+        flex: 1;
+
+        h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin: 0 0 4px 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .result-price {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+
+            .sale-price {
+                font-size: 16px;
+                font-weight: bold;
+                color: #cbfd04;
+            }
+
+            .normal-price {
+                font-size: 13px;
+                color: #999;
+                text-decoration: line-through;
+            }
+
+            .discount-badge {
+                background: linear-gradient(135deg, #b000ff 0%, #8d71d5 100%);
+                color: #fff;
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-size: 11px;
+                font-weight: bold;
+            }
+        }
+    }
+}
+
+// ============================================================================
+//                  CONTENIDO PRINCIPAL (ROUTER OUTLET)
+// ============================================================================
+// Flex: 1 - Ocupa todo el espacio disponible entre header y footer
+// Overflow: auto - Permite scroll independiente dentro de cada vista
+// Margin-top: 60px - Reserva espacio para header fijo
+// Margin-bottom: 60px - Reserva espacio para footer fijo
+
+ion-router-outlet {
+    flex: 1;
+    overflow: auto;
+    margin-top: 60px;
+    margin-bottom: 60px;
+}
+
+// ============================================================================
+//                   FOOTER INFERIOR (BARRA DE NAVEGACIÓN)
+// ============================================================================
+// Position: fixed - Mantiene el footer siempre en la parte inferior
+// Bottom: 0 - Pegado al fondo de la pantalla
+// z-index: 1000 - Asegura que esté sobre el contenido
+
+ion-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background-color: #1a1b1a;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+ion-toolbar {
+    --background: #1a1b1a;
+    --padding-start: 0;
+    --padding-end: 0;
+    --padding-top: 0;
+    --padding-bottom: 0;
+    --min-height: 56px;
+    height: 56px;
+}
+
+ion-grid {
+    height: 56px;
+    padding: 0;
+    margin: 0;
+}
+
+ion-row {
+    background-color: #1a1b1a;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+
+// Botones del footer con layout vertical (icono + etiqueta)
+// Display flex + flex-direction column distribuye elementos verticalmente
+// Align/justify center centra tanto horizontal como verticalmente
+
+ion-footer ion-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    height: 56px;
+    color: #ffffff;
+    --padding-start: 0;
+    --padding-end: 0;
+    --padding-top: 0;
+    --padding-bottom: 0;
+
+    ion-icon {
+        color: #ffffff;
+        font-size: 26px;
+        margin: 0;
+    }
+}
+
+// ============================================================================
+//                 INDICADOR ACTIVO (BARRA AZUL BAJO BOTONES)
+// ============================================================================
+// Este sistema de indicador visual muestra qué página está activa
+
+// .nav-item es contenedor envolvente de cada botón + indicador
+// Position: relative permite que el indicador se posicione dentro de él
+.nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+// .active-indicator es la barra de 3px que aparece bajo cada botón
+// Tiene dos estados: transparente (inactivo) y azul (activo)
+// La transición suave hace que cambie de color en 0.3s sin saltos
+
+.active-indicator {
+    position: absolute;
+    bottom: 0;
+    height: 3px;
+    background-color: transparent;
+    width: 40px;
+    transition: background-color 0.3s ease-in-out;
+}
+
+// Estado activo: cuando isActive('tab') es true en el template
+// Cambia color a azul primario (#3880ff) de Ionic
+.active-indicator.active {
+    background-color: #c6fe00;
+}
+
+// ============================================================================
+//                           ESTILOS DE ETIQUETA
+// ============================================================================
+// Etiqueta de texto debajo de cada icono (Pendiente, Home, Pendiente)
+
+.label {
+    font-size: 12px; // Tamaño pequeño para no abrumar
+    margin-top: 2px; // Separación mínima del icono
+}
+
+// ============================================================================
+//                           MODALES
+// ============================================================================
+// Overlay de fondo para modales de notificaciones y perfil
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #8d71d5 0%, #6b4fb8 100%);
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow: hidden;
+    animation: slideUp 0.3s ease-in-out;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+
+    h2 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    ion-button {
+        --padding-start: 0;
+        --padding-end: 0;
+        margin: 0;
+    }
+}
+
+.modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    max-height: calc(80vh - 80px);
+}
+
+// Estilos para notificaciones
+.notification-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+
+    ion-icon {
+        font-size: 28px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    div {
+        flex: 1;
+
+        h3 {
+            margin: 0 0 5px 0;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        p {
+            margin: 0 0 5px 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+        }
+
+        .notification-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+        }
+    }
+}
+
+// Estilos para perfil
+.profile-section {
+    text-align: center;
+    padding: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 20px;
+
+    h3 {
+        margin: 15px 0 5px 0;
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    p {
+        margin: 0;
+        font-size: 14px;
+    }
+}
+
+.profile-options {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.profile-option {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.3s ease;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    ion-icon {
+        font-size: 24px;
+        color: #cbfd04;
+    }
+
+    span {
+        font-size: 16px;
+        font-weight: 500;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
